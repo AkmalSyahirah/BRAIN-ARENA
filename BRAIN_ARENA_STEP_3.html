@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BRAIN ARENA 3D — Step 3</title>
+<style>
+*{box-sizing:border-box}
+:root{--cyan:#58efff;--purple:#a875ff;--navy:#05091c}
+body{margin:0;background:var(--navy);color:#fff;font-family:Arial,sans-serif;overflow-x:hidden}
+button,input,select{font:inherit}button{cursor:pointer;color:white;border:0}button:active{transform:scale(.97)}
+.page{display:none;min-height:100vh;padding:18px 14px}.page.active{display:block}
+.center{min-height:82vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.logo{font-size:clamp(28px,8vw,46px);font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,var(--cyan),var(--purple));color:transparent;background-clip:text}
+.panel{background:linear-gradient(145deg,#132b51,#161038);border:1px solid #4274b9;border-radius:20px;padding:20px;margin:12px auto;max-width:650px;box-shadow:0 0 30px #087cff33,inset 0 0 20px #ffffff08}
+input,select{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #45658e;background:#080f27;color:white}
+.primary{background:linear-gradient(110deg,#087cff,#852cff);border-radius:13px;padding:13px 20px;font-weight:bold;box-shadow:0 6px 0 #202b75,0 0 20px #168cff55}
+.back,.secondary{background:#273653;border-radius:10px;padding:11px 15px}
+.muted{color:#9db4d7;font-size:13px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dashboard{max-width:850px;margin:auto}.hero{text-align:center;padding:24px 12px;border-radius:25px;background:radial-gradient(ellipse at 50% 20%,#174c91,#111a40 55%,#090d24);border:1px solid #3975b7;box-shadow:0 15px 35px #0008}
+.robot{font-size:76px;filter:drop-shadow(0 0 18px #27dfff);margin:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}.stat{text-align:center;padding:13px 4px;border-radius:16px;background:linear-gradient(145deg,#193c69,#17143d);border:1px solid #3d70ac}.stat b{display:block;font-size:21px;color:var(--cyan);margin-top:6px}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.game{min-height:145px;text-align:left;padding:15px;border-radius:18px;background:linear-gradient(145deg,#174878,#211344);border:1px solid #4b8dc4;box-shadow:0 7px 0 #080d28}.game-icon{font-size:32px;display:block}.game strong{display:block;margin:9px 0 5px}.section-title{color:#b7d9ff;letter-spacing:2px;margin:24px 0 12px}
+.profile-card{padding:15px;border:1px solid #345e91;background:#101a38;border-radius:16px;margin-top:16px}
+.puzzle-wrap{max-width:980px;margin:auto}.puzzle-hero{padding:18px;border:1px solid #3e78b9;border-radius:22px;background:radial-gradient(ellipse at top,#174d85,#111532 62%,#080c20);box-shadow:0 0 35px #087cff2b}
+.puzzle-title{font-size:clamp(25px,6vw,38px);font-weight:900;background:linear-gradient(90deg,#6df5ff,#bb8aff);color:transparent;background-clip:text}
+.level-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#b9d5f6;font-size:14px;margin:10px 0}
+.progress{height:9px;background:#0a1530;border-radius:20px;overflow:hidden;border:1px solid #31537e}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#28dcff,#a45cff);transition:width .3s}
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
+.mode{padding:14px 8px;min-height:115px;border-radius:16px;background:linear-gradient(145deg,#173c65,#211344);border:1px solid #477eae;text-align:center}
+.mode b{display:block;margin:8px 0 5px}.mode.selected{border:2px solid var(--cyan);box-shadow:0 0 20px #29dfff55}
+.scene{position:relative;min-height:235px;margin:15px 0;padding:18px;border-radius:19px;overflow:hidden;border:1px solid #5a85bb;background:radial-gradient(ellipse at 50% 30%,#3474a4 0%,#172b56 42%,#080d25 100%);box-shadow:inset 0 0 40px #4adfff20,0 12px 25px #0008;perspective:800px}
+.scene:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 25%,#8eeeff13 48%,transparent 70%);pointer-events:none}
+.scene-art{font-size:90px;text-align:center;filter:drop-shadow(0 15px 12px #0009);transform:translateZ(35px);text-shadow:0 0 24px #62eaff66}
+.scene-name{text-align:center;font-weight:bold;letter-spacing:1px;margin-top:3px;text-shadow:0 2px 8px #000}
+.scene-desc{text-align:center;color:#c5d9f2;font-size:12px;margin-top:6px}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.answer{min-height:88px;border-radius:15px;background:linear-gradient(145deg,#1a4771,#211644);border:1px solid #527fb1;padding:12px;font-weight:bold;box-shadow:0 5px 0 #080d24}
+.answer.correct{border:2px solid #52ffbb;background:linear-gradient(145deg,#145c55,#12364a)}
+.answer.wrong{border:2px solid #ff6a8c}
+.jigsaw-board{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;max-width:440px;margin:12px auto;perspective:700px}
+.piece{min-height:100px;border:1px solid #7bcbef;border-radius:12px;background:linear-gradient(145deg,#3176a1,#1b315c);box-shadow:inset 0 0 18px #a8f4ff33,0 7px 0 #080e25;display:flex;align-items:center;justify-content:center;font-size:34px;transform:rotateX(5deg);touch-action:manipulation}
+.piece.selected{outline:3px solid #7af4ff;box-shadow:0 0 22px #47eaff}
+.piece-slot{min-height:90px;border:1px dashed #6d9cc5;border-radius:12px;background:#09152d;display:flex;align-items:center;justify-content:center;color:#7899bd;font-size:12px}
+.piece-slot.filled{border:1px solid #57e9ff;background:linear-gradient(145deg,#17496b,#17153c);font-size:30px}
+.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:15px 0}
+.notice{min-height:25px;text-align:center;color:#aeeeff;font-weight:bold;margin:10px}
+.levels{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+.level-dot{padding:8px 2px;border-radius:8px;background:#111d3b;border:1px solid #314c76;color:#8fa9c9;font-size:12px}
+.level-dot.done{background:#14564f;color:#9dffe4;border-color:#39d7ad}.level-dot.current{border:2px solid var(--cyan);color:#fff}
+@media(max-width:520px){.mode-grid{grid-template-columns:1fr}.mode{min-height:76px;display:flex;align-items:center;justify-content:center;gap:10px}.mode b{margin:0}.scene{min-height:205px}.levels{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<section id="home" class="page active"><div class="center"><div style="font-size:70px">🧠</div><div class="logo">BRAIN ARENA</div><p class="muted">TRAIN YOUR MIND • UNLOCK YOUR POWER</p><button class="primary" onclick="showPage('register')">LET'S PLAY</button></div></section>
+<section id="register" class="page"><div class="center"><div class="panel" style="width:100%"><h1>CREATE PLAYER</h1><p class="muted">Enter your player details.</p><input id="playerName" maxlength="18" placeholder="Player name"><select id="playerAge"><option value="">Choose age group</option><option>4–6</option><option>7–9</option><option>10–12</option><option>13–17</option><option>18+</option></select><button class="primary" onclick="registerPlayer()">CREATE PLAYER</button><p id="message" class="muted"></p><button class="back" onclick="showPage('home')">BACK</button></div></div></section>
+<section id="dashboard" class="page"><div class="dashboard"><div class="topbar"><div class="logo" style="font-size:26px">BRAIN ARENA</div><button class="back" onclick="showPage('profile')">MY PROFILE</button></div><div class="hero"><div class="muted">WELCOME TO YOUR WORLD</div><div class="robot">🤖</div><div id="welcomeName">PLAYER</div><h2>READY TO PLAY?</h2><p class="muted">Your adventure starts here.</p></div><div class="stats"><div class="stat">⭐ STARS<b id="stars">0</b></div><div class="stat">🪙 COINS<b id="coins">0</b></div><div class="stat">⚡ XP<b id="xp">0</b></div></div><div class="section-title">✦ CHOOSE YOUR ADVENTURE ✦</div><div class="games"><button class="game" onclick="showPage('memory')"><span class="game-icon">🧠</span><strong>MEMORY MATCH</strong><small>150 Levels</small></button><button class="game" onclick="startPuzzle()"><span class="game-icon">🧩</span><strong>PUZZLE CHALLENGE</strong><small>150 Levels • 3 Modes</small></button><button class="game" onclick="showPage('maze')"><span class="game-icon">🤖</span><strong>PUZZLE MAZE 3D</strong><small>150 Levels</small></button><button class="game" onclick="showPage('profile')"><span class="game-icon">🏆</span><strong>PLAYER PROFILE</strong><small>Progress & Records</small></button></div><p class="muted" style="text-align:center;margin-top:25px">BRAIN ARENA 3D • TRAIN • PLAY • ACHIEVE</p></div></section>
+<section id="memory" class="page"><button class="back" onclick="showPage('dashboard')">← BACK</button><div class="center"><h1>🧠 MEMORY MATCH</h1><p>150 levels • Relax • Challenge</p><p class="muted">Memory module will be added in its own step.</p></div></section>
+<section id="maze" class="page"><button class="back" onclick="showPage('dashboard')">← BACK</button><div class="center"><h1>🤖 PUZZLE MAZE 3D</h1><p>Robot • Jump • Crystals • Math Gates</p><p class="muted">Maze module will be added in its own step.</p></div></section>
+<section id="puzzle" class="page"><div class="puzzle-wrap"><div class="topbar"><button class="back" onclick="showPage('dashboard')">← DASHBOARD</button><div class="logo" style="font-size:22px">PUZZLE CHALLENGE</div></div><div class="puzzle-hero"><div class="puzzle-title">3D PUZZLE ARENA</div><p class="muted">150 cinematic challenges • Build your focus • Unlock new worlds</p><div class="level-row"><span id="levelLabel">LEVEL 1 / 150</span><span id="difficultyLabel">EASY</span></div><div class="progress"><div id="progressBar"></div></div><div class="mode-grid"><button class="mode selected" id="modeJigsaw" onclick="chooseMode('jigsaw')">🧩 <b>3D JIGSAW</b><small>Arrange pieces</small></button><button class="mode" id="modePicture" onclick="chooseMode('picture')">🔎 <b>PICTURE SELECT</b><small>Find the right object</small></button><button class="mode" id="modeAuto" onclick="chooseMode('auto')">⚡ <b>AUTO CHALLENGE</b><small>Mixed challenge</small></button></div><div id="gameArea"></div><div class="notice" id="puzzleNotice" aria-live="polite"></div><div class="actions"><button class="secondary" onclick="showLevelGrid()">LEVELS</button><button class="secondary" onclick="showPage('dashboard')">EXIT GAME</button></div><div id="levelGrid" class="levels" style="display:none"></div></div></div></section>
+<section id="profile" class="page"><button class="back" onclick="showPage('dashboard')">← BACK</button><div class="panel"><h1>PLAYER PROFILE</h1><div class="profile-card"><p id="profileDetails"></p><p class="muted">Your game progress is saved in this browser.</p></div><button class="back" onclick="resetPlayer()">RESET PLAYER</button></div></section>
+<script>
+const SAVE_KEY="brainArenaMain";let player=null;let mode="jigsaw";let selectedPiece=null;let placed=[false,false,false,false];let levelDone={};
+try{player=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}catch(e){player=null}
+function save(){if(player)localStorage.setItem(SAVE_KEY,JSON.stringify(player))}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="dashboard")updateDashboard();if(id==="profile")updateProfile()}
+function registerPlayer(){let name=document.getElementById("playerName").value.trim(),age=document.getElementById("playerAge").value,msg=document.getElementById("message");if(!name||!age){msg.textContent="Please enter your name and age group.";return}player={name:name.slice(0,18),age,xp:0,coins:0,stars:0,memoryLevel:1,puzzleLevel:1,mazeLevel:1};save();showPage("dashboard")}
+function updateDashboard(){if(!player)return;document.getElementById("welcomeName").textContent=player.name;document.getElementById("xp").textContent=player.xp||0;document.getElementById("coins").textContent=player.coins||0;document.getElementById("stars").textContent=player.stars||0}
+function updateProfile(){if(player)document.getElementById("profileDetails").textContent="Name: "+player.name+" | Age group: "+player.age+" | Puzzle level: "+(player.puzzleLevel||1)}
+function resetPlayer(){if(!confirm("Reset player profile and progress?"))return;localStorage.removeItem(SAVE_KEY);player=null;showPage("home")}
+function difficulty(l){return l<=30?"EASY":l<=60?"MEDIUM":l<=90?"CHALLENGING":l<=120?"HARD":"EXTREME"}
+const worlds=[
+{title:"THE FORGOTTEN CITADEL",art:"🏰",desc:"Ancient stone fortress above a sea of clouds"},
+{title:"CYBERPUNK MEGACITY",art:"🌃",desc:"Neon towers rise through a rain-soaked future"},
+{title:"THE ABYSSAL KINGDOM",art:"🌊",desc:"A lost city hidden beneath the deep ocean"},
+{title:"DRAGONFIRE REALM",art:"🐉",desc:"A mythical volcanic kingdom of fire and shadow"},
+{title:"CELESTIAL FRONTIER",art:"🌌",desc:"A mysterious world beyond the stars"}
+];
+const pieces=["🏰","🌙","🛡️","💎"];
+const pictureSets=[
+{question:"Which object belongs to the ancient citadel?",opts:["🏰 Castle","🚀 Spaceship","🚗 Sports car","🛸 UFO"],correct:0},
+{question:"Select the object glowing in the deep ocean.",opts:["🔥 Volcano","💎 Crystal","🌵 Cactus","🏜️ Dune"],correct:1},
+{question:"Which vehicle explores the cyber city sky?",opts:["⛵ Sailboat","🚜 Tractor","🚀 Hovercraft","🚲 Bicycle"],correct:2},
+{question:"Choose the mythical guardian of the fire realm.",opts:["🐉 Dragon","🐬 Dolphin","🦋 Butterfly","🐧 Penguin"],correct:0},
+{question:"Which symbol belongs to a celestial world?",opts:["🍎 Apple","🌌 Galaxy","🧱 Brick","🌻 Flower"],correct:1}
+];
+function startPuzzle(){if(!player){showPage("register");return}showPage("puzzle");mode="jigsaw";renderPuzzle()}
+function chooseMode(m){mode=m;document.querySelectorAll(".mode").forEach(x=>x.classList.remove("selected"));document.getElementById(m==="jigsaw"?"modeJigsaw":m==="picture"?"modePicture":"modeAuto").classList.add("selected");renderPuzzle()}
+function currentLevel(){return Math.max(1,Math.min(150,Number(player?.puzzleLevel||1)))}
+function renderPuzzle(){let l=currentLevel(),actual=mode==="auto"?(l%2?"picture":"jigsaw"):mode;document.getElementById("levelLabel").textContent="LEVEL "+l+" / 150";document.getElementById("difficultyLabel").textContent=difficulty(l);document.getElementById("progressBar").style.width=(l/150*100)+"%";document.getElementById("puzzleNotice").textContent="";document.getElementById("levelGrid").style.display="none";let w=worlds[Math.floor((l-1)/30)%worlds.length];let area=document.getElementById("gameArea");if(actual==="picture")renderPicture(l,w,area);else renderJigsaw(l,w,area)}
+function renderScene(w,l){return `<div class="scene"><div class="scene-art">${w.art}</div><div class="scene-name">${w.title}</div><div class="scene-desc">${w.desc} • STAGE ${l}</div></div>`}
+function renderPicture(l,w,area){let q=pictureSets[(l-1)%pictureSets.length];let shift=Math.floor((l-1)/5)%4;let opts=q.opts.map((_,i)=>q.opts[(i+shift)%4]);let correct=(q.correct-shift+4)%4;area.innerHTML=renderScene(w,l)+`<h3 style="text-align:center">${q.question}</h3><div class="answers">${opts.map((o,i)=>`<button class="answer" onclick="answerPicture(${i},${correct},this)">${o}</button>`).join("")}</div><p class="muted" style="text-align:center">Pilih satu jawapan yang paling tepat.</p>`}
+function answerPicture(i,c,btn){if(i===c){btn.classList.add("correct");completeLevel()}else{btn.classList.add("wrong");document.getElementById("puzzleNotice").textContent="Belum tepat. Cuba lagi!";}}
+function renderJigsaw(l,w,area){placed=[false,false,false,false];selectedPiece=null;let order=[0,1,2,3].sort((a,b)=>((a*7+l*3)%11)-((b*7+l*3)%11));area.innerHTML=renderScene(w,l)+`<h3 style="text-align:center">Bina semula artifak: ${w.title}</h3><p class="muted" style="text-align:center">Tekan satu kepingan, kemudian tekan ruang yang sepadan.</p><div class="jigsaw-board" id="slots">${[0,1,2,3].map(i=>`<button class="piece-slot" id="slot${i}" onclick="placePiece(${i})">SLOT ${i+1}</button>`).join("")}</div><div class="jigsaw-board" id="pieces">${order.map(i=>`<button class="piece" id="piece${i}" onclick="selectPiece(${i})">${pieces[(i+(Math.floor((l-1)/30)))%4]}</button>`).join("")}</div>`}
+function selectPiece(i){selectedPiece=i;document.querySelectorAll(".piece").forEach(p=>p.classList.remove("selected"));document.getElementById("piece"+i)?.classList.add("selected");document.getElementById("puzzleNotice").textContent="Kepingan dipilih. Sekarang pilih slot "+(i+1)+"."}
+function placePiece(slot){if(selectedPiece===null){document.getElementById("puzzleNotice").textContent="Pilih kepingan dahulu.";return}if(selectedPiece!==slot){document.getElementById("puzzleNotice").textContent="Belum sepadan. Cuba slot lain.";return}if(!placed[slot]){placed[slot]=true;let el=document.getElementById("slot"+slot);el.classList.add("filled");el.textContent=pieces[(slot+(Math.floor((currentLevel()-1)/30)))%4];document.getElementById("piece"+slot).style.visibility="hidden";selectedPiece=null;if(placed.every(Boolean))completeLevel()}}
+function completeLevel(){let l=currentLevel();if(levelDone[l])return;levelDone[l]=true;player.xp=(player.xp||0)+20;player.coins=(player.coins||0)+50;player.stars=(player.stars||0)+1;player.puzzleLevel=Math.min(150,l+1);save();document.getElementById("puzzleNotice").textContent=l===150?"🏆 TAHNIAH! ANDA TAMAT 150 LEVEL!":"⭐ LEVEL SELESAI! +20 XP • +50 COINS";updateDashboard();if(l<150){let area=document.getElementById("gameArea");let next=document.createElement("div");next.className="actions";next.innerHTML='<button class="primary" onclick="renderPuzzle()">NEXT LEVEL →</button>';area.appendChild(next)}}
+function showLevelGrid(){let g=document.getElementById("levelGrid");g.style.display=g.style.display==="none"?"grid":"none";g.innerHTML=Array.from({length:150},(_,i)=>{let n=i+1,done=n<(player?.puzzleLevel||1),cur=n===currentLevel();return `<button class="level-dot ${done?"done":""} ${cur?"current":""}" onclick="goLevel(${n})">${n}</button>`}).join("")}
+function goLevel(n){if(n>currentLevel()){document.getElementById("puzzleNotice").textContent="Selesaikan level semasa untuk membuka level seterusnya.";return}player.puzzleLevel=n;save();renderPuzzle()}
+if(player)showPage("dashboard");
+</script>
+</body></html>
